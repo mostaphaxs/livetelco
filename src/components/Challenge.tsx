@@ -58,7 +58,7 @@ const CHECK = (
     viewBox="0 0 24 24"
     fill="none"
     aria-hidden="true"
-    className="mt-0.5 shrink-0 text-accent"
+    className="mt-0.5 shrink-0 text-accent-ink"
   >
     <path
       d="M5 12.5l4.5 4.5L19 7.5"
@@ -83,7 +83,7 @@ export default function Challenge() {
   );
 
   return (
-    <section ref={ref} className="relative sec" data-bg-from="ink">
+    <section ref={ref} className="tone-orange relative sec" data-bg-from="ink">
       <Signal />
       <div className="container-x">
         <div className="max-w-2xl">
@@ -109,8 +109,8 @@ export default function Challenge() {
             <div className="hidden px-6 py-5 text-sm font-semibold text-muted md:block">
               Building your own gateway
             </div>
-            <div className="relative bg-accent/[0.06] px-6 py-5 text-sm font-semibold text-heading md:border-l md:border-accent/25">
-              <span className="absolute inset-x-0 top-0 h-0.5 bg-accent" />
+            <div className="relative bg-[color-mix(in_srgb,var(--tone,var(--accent))_16%,transparent)] px-6 py-5 text-sm font-semibold text-heading md:border-l md:border-[color-mix(in_srgb,var(--tone,var(--accent))_35%,transparent)]">
+              <span className="absolute inset-x-0 top-0 h-0.5 bg-[var(--tone,var(--accent))]" />
               With LiveTelco
             </div>
           </div>
@@ -131,7 +131,7 @@ export default function Challenge() {
                 </span>
               </div>
               <div
-                className={`flex gap-2.5 bg-accent/[0.06] px-6 pb-5 pt-2 text-sm md:border-l md:border-accent/25 md:py-5 ${i === ROWS.length - 1 ? "font-semibold text-heading" : "text-ink"}`}
+                className={`flex gap-2.5 bg-[color-mix(in_srgb,var(--tone,var(--accent))_16%,transparent)] px-6 pb-5 pt-2 text-sm md:border-l md:border-[color-mix(in_srgb,var(--tone,var(--accent))_35%,transparent)] md:py-5 ${i === ROWS.length - 1 ? "font-semibold text-heading" : "text-ink"}`}
               >
                 {CHECK}
                 <span>{r.lt}</span>

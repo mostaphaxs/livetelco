@@ -1,43 +1,44 @@
 "use client";
 
-import Image from "next/image";
+import LoopVideo from "./LoopVideo";
 import Signal from "./Signal";
 import { useInView } from "@/lib/motion";
 import { useSpotlight } from "@/lib/spotlight";
 import { fade, power, q, signal, timeline } from "@/lib/reveal";
 
-// Each service displays real teleport infrastructure imagery from the LiveTelco film
+// Each service is explained by a short looping clip in the film's line style
+// (made with HyperFrames; sources in public/services_clips)
 const SERVICES = [
   {
     title: "Security",
     body: "Premium with 24/7 guards, or Standard with automated access control, CCTV and NOC monitoring.",
-    img: "/media/scenes/service-security.webp",
-    alt: "LiveTelco security perimeter with anti-climb fence, gates and 24/7 CCTV cameras",
+    clip: "/media/services/security",
+    label: "Animation: CCTV watches the fenced site, a vehicle is let in through access control, an intrusion on the fence raises a NOC alert and a guard is sent",
   },
   {
     title: "Technical services",
     body: "Our teams install and maintain antennas on request — trained by and acting under the guidance of each operator.",
-    img: "/media/scenes/service-technical.webp",
-    alt: "Satellite ground station antennas and parabolic dishes installed on prepared pads",
+    clip: "/media/services/technical",
+    label: "Animation: an antenna is installed on its pad, a technician aligns it to a passing satellite, and a maintenance checklist is completed",
   },
   {
     title: "Site acquisition",
     body: "Need a new country? We find and acquire the land, then handle permits and greenfield construction.",
-    img: "/media/scenes/service-acquisition.webp",
-    alt: "Aerial drone view of a teleport plot land acquisition with cleared horizon and zoning",
+    clip: "/media/services/acquisition",
+    label: "Animation: land is found on a map, the plot is surveyed, permits are approved and the teleport is built",
   },
   {
     title: "Connectivity",
     body: "100G+ fibre with redundancy across Tier 1 operators, and 500 kVA+ of power on a 99.5% SLA.",
-    img: "/media/scenes/service-connectivity.webp",
-    alt: "High-voltage grid connection, backup diesel generator and Tier 1 redundant fibre lines",
+    clip: "/media/services/connectivity",
+    label: "Animation: grid power feeds the shelter, backup takes over when the grid drops, and traffic stays up on a second fibre route when one is cut",
   },
 ];
 
 export default function Services() {
   const spot = useSpotlight<HTMLDivElement>();
   // the signal crosses, the colocation illustration switches on like a screen,
-  // then the service cards appear with their realistic imagery
+  // then the service cards appear with their clips
   const ref = useInView<HTMLElement>((el) => {
     const tl = timeline();
     signal(tl, el, 0);
@@ -48,7 +49,7 @@ export default function Services() {
   });
 
   return (
-    <section ref={ref} id="services" className="soft relative sec">
+    <section ref={ref} id="services" className="tone-pink relative sec">
       <Signal />
       <div className="container-x">
         <div className="grid items-end gap-6 lg:grid-cols-[1.2fr_1fr]">
@@ -104,14 +105,13 @@ export default function Services() {
           </div>
           <div
             data-anim="power"
-            className="relative min-h-[260px] bg-[#0b1220]"
+            className="relative aspect-video bg-[#0b1220] lg:aspect-auto lg:min-h-[260px]"
           >
-            <Image
-              src="/media/scenes/coloc.webp"
-              alt="A shared teleport with several operators next to a dedicated teleport for one operator"
-              fill
-              sizes="(min-width: 1024px) 600px, 100vw"
-              className="object-contain p-6"
+            <LoopVideo
+              src="/media/services/colocation.mp4"
+              poster="/media/services/colocation.webp"
+              label="Animation: a fenced compound is shared between three operators, then becomes a dedicated teleport for one"
+              fit="contain"
             />
           </div>
         </article>
@@ -124,13 +124,7 @@ export default function Services() {
               className="card card-hover spot group overflow-hidden"
             >
               <div className="relative aspect-[2/1] overflow-hidden border-b border-line bg-[#0b1220]">
-                <Image
-                  src={s.img}
-                  alt={s.alt}
-                  fill
-                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
+                <LoopVideo src={`${s.clip}.mp4`} poster={`${s.clip}.webp`} label={s.label} />
               </div>
               <div className="p-6 pt-5">
                 <h3 className="text-lg font-semibold">{s.title}</h3>

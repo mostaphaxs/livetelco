@@ -99,7 +99,7 @@ export default function Network() {
       ref={ref}
       id="network"
       className="dark relative overflow-hidden sec"
-      data-bg-from="white"
+      data-bg-from="green"
     >
       <Signal />
       <div className="container-x">

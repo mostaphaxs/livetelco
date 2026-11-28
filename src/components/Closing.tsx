@@ -95,7 +95,7 @@ export default function Closing() {
 
   return (
     <>
-      <section ref={newsRef} id="news" className="soft relative sec">
+      <section ref={newsRef} id="news" className="tone-sun relative sec">
         <Signal />
         <div className="container-x">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -161,35 +161,46 @@ export default function Closing() {
         </div>
       </section>
 
-      <section id="quote" className="soft pb-24">
+      <section id="quote" className="tone-sun pb-24">
         <div ref={ctaRef} className="container-x">
           <div
             data-anim="power"
-            className="dark aurora grid items-center gap-8 rounded-[var(--radius)] px-8 py-12 sm:px-14 sm:py-16 lg:grid-cols-[1.4fr_1fr]"
+            className="dark relative isolate flex min-h-[520px] items-end overflow-hidden rounded-[var(--radius)] !bg-[#03060b] px-8 py-12 sm:px-14 sm:py-16 lg:min-h-[500px] lg:items-center"
           >
-            <div>
-              <h2 data-anim="cta" className="h-section">
+            {/* the Earth's edge at sunrise, photographed from the International Space Station
+                above southern France (NASA, iss074e0494675, public domain) */}
+            <Image
+              src="/media/earth-orbit-v1.webp"
+              alt=""
+              fill
+              sizes="(min-width: 1920px) 1728px, 100vw"
+              className="-z-10 object-cover object-[38%_50%] lg:object-center"
+            />
+            {/* space stays dark behind the words: from the left on wide screens, from below on phones */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#03060b_0%,rgba(3,6,11,.85)_45%,rgba(3,6,11,.1)_80%)] lg:bg-[linear-gradient(90deg,rgba(3,6,11,.92)_0%,rgba(3,6,11,.6)_30%,transparent_52%)]"
+            />
+            <span className="absolute bottom-3 right-4 text-[10px] text-white/45">
+              Photo: NASA
+            </span>
+            <div className="max-w-xl">
+              <h2 data-anim="cta" className="h-section text-[clamp(2.1rem,4vw,3.4rem)]">
                 Looking for a ground station site?
               </h2>
-              <p data-anim="cta" className="lead mt-4 max-w-xl">
+              <p data-anim="cta" className="lead mt-5 text-[#c3cddb]">
                 Share your target countries and requirements. We reply with
                 available teleports, site documentation, timelines and a
                 proposal.
               </p>
-            </div>
-            <div
-              data-anim="cta"
-              className="flex flex-wrap gap-3 lg:justify-end"
-            >
-              <a
-                href="mailto:contact@livetelco.com"
-                className="btn btn-primary"
-              >
-                Get a quote
-              </a>
-              <a href="https://wa.me/971561779548" className="btn btn-ghost">
-                WhatsApp us
-              </a>
+              <div data-anim="cta" className="mt-8 flex flex-wrap gap-3">
+                <a href="mailto:contact@livetelco.com" className="btn btn-primary">
+                  Get a quote
+                </a>
+                <a href="https://wa.me/971561779548" className="btn btn-ghost bg-[#03060b]/40 backdrop-blur-sm">
+                  WhatsApp us
+                </a>
+              </div>
             </div>
           </div>
         </div>

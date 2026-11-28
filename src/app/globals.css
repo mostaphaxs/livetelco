@@ -47,6 +47,62 @@
   background: var(--soft);
 }
 
+/* Section tones, taken from the colours of the logo mark: the orange sun, the pink, green and
+   light-blue stripes. Each tone sets the section background (a light tint, or a deep shade for
+   dark sections), the bright logo colour for decorative lines (--tone) and a darker version of
+   it for text (--accent-ink, AA contrast on that background). Buttons keep the brand cyan. */
+.tone-orange {
+  --tone: #fe6930;
+  --accent-ink: #a3380a;
+  --muted: #4b5565;
+  --bg: #ffd9c2;
+  background: var(--bg);
+}
+.tone-pink {
+  --tone: #fe58ae;
+  --accent-ink: #9c0f53;
+  --muted: #4b5565;
+  --bg: #fdcfe6;
+  background: var(--bg);
+}
+.tone-green {
+  --tone: #4fae12;
+  --accent-ink: #335f0f;
+  --muted: #4b5565;
+  --bg: #d6f1bd;
+  background: var(--bg);
+}
+.tone-blue {
+  --tone: #3d8ef0;
+  --accent-ink: #1a52a3;
+  --muted: #4b5565;
+  --bg: #cfe2ff;
+  background: var(--bg);
+}
+.tone-sun {
+  --tone: #f59a2c;
+  --accent-ink: #7f4a06;
+  --muted: #4b5565;
+  --bg: #ffe2b8;
+  background: var(--bg);
+}
+/* inside a coloured section, surfaces let the colour through instead of sitting on it as
+   white blocks: cards and tables are frosted white, chips are lighter, lines take the ink */
+.tone-orange,
+.tone-pink,
+.tone-green,
+.tone-blue,
+.tone-sun {
+  --panel: rgba(255, 255, 255, 0.5);
+  --soft: rgba(255, 255, 255, 0.45);
+  --line: rgba(11, 22, 38, 0.12);
+}
+.dark.tone-deepblue {
+  --tone: #93c8fe;
+  --accent-ink: #93c8fe;
+  background: #0c2453;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-bg-2: var(--navy-2);
@@ -179,7 +235,7 @@ p {
   content: "";
   width: 36px;
   height: 2px;
-  background: var(--accent);
+  background: var(--tone, var(--accent));
 }
 .h-display {
   font-family: var(--font-poppins), system-ui, sans-serif;
@@ -561,6 +617,9 @@ html.intro-logo-pending header a[aria-label="LiveTelco home"] {
 [data-bg-from="navy"] { --bg-from: #0a1626; }
 [data-bg-from="white"] { --bg-from: #ffffff; }
 [data-bg-from="soft"] { --bg-from: #f5f7fa; }
+[data-bg-from="pink"] { --bg-from: #fdcfe6; }
+[data-bg-from="deepblue"] { --bg-from: #0c2453; }
+[data-bg-from="green"] { --bg-from: #d6f1bd; }
 /* the previous colour is an overlay that fades out (opacity runs on the GPU; animating
    background-color would repaint the whole section for a second) */
 .js [data-bg-from] {

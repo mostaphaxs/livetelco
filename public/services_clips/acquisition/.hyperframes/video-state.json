@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "historyId": "4ae175ea-c57e-4f7f-8dfb-15e95b7ccfc7",
+  "currentRevision": "81e540ac-10db-4794-b4f4-f5d6125a6707",
+  "pendingChanges": false,
+  "files": {
+    "assets/lib.js": {
+      "hash": "9f386402da1d70ec85d9d15b35361e1179f081abbc54cadae7671a052a4e3018",
+      "content": "/home/mustaphafs/.cache/hyperframes/history/4ae175ea-c57e-4f7f-8dfb-15e95b7ccfc7/blobs/9f/9f386402da1d70ec85d9d15b35361e1179f081abbc54cadae7671a052a4e3018"
+    },
+    "assets/scene.js": {
+      "hash": "1cdfaf72980c928fc4001a5629076b2dad5f20a0ff6898e118049b77672b269b",
+      "content": "/home/mustaphafs/.cache/hyperframes/history/4ae175ea-c57e-4f7f-8dfb-15e95b7ccfc7/blobs/1c/1cdfaf72980c928fc4001a5629076b2dad5f20a0ff6898e118049b77672b269b"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "/home/mustaphafs/.cache/hyperframes/history/4ae175ea-c57e-4f7f-8dfb-15e95b7ccfc7/blobs/53/53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "73ac92cc807d48bb3caa2a0b1d1a37540fdbac557d5bc5ef7edb2a6a727414b4",
+      "content": "/home/mustaphafs/.cache/hyperframes/history/4ae175ea-c57e-4f7f-8dfb-15e95b7ccfc7/blobs/73/73ac92cc807d48bb3caa2a0b1d1a37540fdbac557d5bc5ef7edb2a6a727414b4"
+    },
+    "meta.json": {
+      "hash": "36d8e1049c6004eec424296f0f439377f5f2dc35981298646efd30698db0efcb",
+      "content": "/home/mustaphafs/.cache/hyperframes/history/4ae175ea-c57e-4f7f-8dfb-15e95b7ccfc7/blobs/36/36d8e1049c6004eec424296f0f439377f5f2dc35981298646efd30698db0efcb"
+    },
+    "package.json": {
+      "hash": "dbacc6b2a20541fcbf04d95dd220422b7c572c7da943ea25d04aaa97cab6451f",
+      "content": "/home/mustaphafs/.cache/hyperframes/history/4ae175ea-c57e-4f7f-8dfb-15e95b7ccfc7/blobs/db/dbacc6b2a20541fcbf04d95dd220422b7c572c7da943ea25d04aaa97cab6451f"
+    }
+  },
+  "revisions": {
+    "81e540ac-10db-4794-b4f4-f5d6125a6707": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1795900442588,
+      "endedAt": 1795900442635,
+      "files": {
+        "assets/scene.js": {
+          "before": "/home/mustaphafs/.cache/hyperframes/history/4ae175ea-c57e-4f7f-8dfb-15e95b7ccfc7/blobs/25/25825d2988398c5d43cd92a02ce0d7179363bb96a83beb25d70a83160a163f8a",
+          "after": "/home/mustaphafs/.cache/hyperframes/history/4ae175ea-c57e-4f7f-8dfb-15e95b7ccfc7/blobs/1c/1cdfaf72980c928fc4001a5629076b2dad5f20a0ff6898e118049b77672b269b"
+        },
+        "index.html": {
+          "before": "/home/mustaphafs/.cache/hyperframes/history/4ae175ea-c57e-4f7f-8dfb-15e95b7ccfc7/blobs/6f/6f44f796642b403984bd1f7dcae1073c289d789e54b3e2b804d041cffe680b47",
+          "after": "/home/mustaphafs/.cache/hyperframes/history/4ae175ea-c57e-4f7f-8dfb-15e95b7ccfc7/blobs/73/73ac92cc807d48bb3caa2a0b1d1a37540fdbac557d5bc5ef7edb2a6a727414b4"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "976f8281-8e49-4570-bb72-9e1477dc4a53-7"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "976f8281-8e49-4570-bb72-9e1477dc4a53-0",
+        "image": "/tmp/claude-1000/-home-mustaphafs-Desktop-Desktop-test/29c144e2-9023-432a-8d88-90aaf09d23ed/scratchpad/snap/acquisition/frame-00-at-0s.png",
+        "time": 0,
+        "metadata": {
+          "width": 1280,
+          "height": 640,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795900009985,
+        "contentHash": "5a2c55ff2fa2a8226688ef8c0cf244249be74c27a0021d7e08922e68704d3d13",
+        "revision": null,
+        "inputFingerprint": "ef255416afc901b65e7b099c4ee26c3c18a5d68150e1d64e9c03839aabc711c6",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "976f8281-8e49-4570-bb72-9e1477dc4a53-1",
+        "image": "/tmp/claude-1000/-home-mustaphafs-Desktop-Desktop-test/29c144e2-9023-432a-8d88-90aaf09d23ed/scratchpad/snap/acquisition/frame-01-at-1.6s.png",
+        "time": 1.6,
+        "metadata": {
+          "width": 1280,
+          "height": 640,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795900009986,
+        "contentHash": "4344f85a4b4952668eedc7ddf02801ed4f36520101ac8a0611780563974e7e06",
+        "revision": null,
+        "inputFingerprint": "ef255416afc901b65e7b099c4ee26c3c18a5d68150e1d64e9c03839aabc711c6",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "976f8281-8e49-4570-bb72-9e1477dc4a53-2",
+        "image": "/tmp/claude-1000/-home-mustaphafs-Desktop-Desktop-test/29c144e2-9023-432a-8d88-90aaf09d23ed/scratchpad/snap/acquisition/frame-02-at-2.9s.png",
+        "time": 2.9,
+        "metadata": {
+          "width": 1280,
+          "height": 640,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795900009986,
+        "contentHash": "ed0f19f7000ff71efb43dec66630d4c5e841f8cc0ba39f9b068f3b41cbbf81b8",
+        "revision": null,
+        "inputFingerprint": "ef255416afc901b65e7b099c4ee26c3c18a5d68150e1d64e9c03839aabc711c6",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "976f8281-8e49-4570-bb72-9e1477dc4a53-3",
+        "image": "/tmp/claude-1000/-home-mustaphafs-Desktop-Desktop-test/29c144e2-9023-432a-8d88-90aaf09d23ed/scratchpad/snap/acquisition/frame-03-at-4.4s.png",
+        "time": 4.4,
+        "metadata": {
+          "width": 1280,
+          "height": 640,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795900009986,
+        "contentHash": "d360d4bacf18952cc2d5272a93c965c84f4c27b1c0e6094c6b71654bc81a5f9d",
+        "revision": null,
+        "inputFingerprint": "ef255416afc901b65e7b099c4ee26c3c18a5d68150e1d64e9c03839aabc711c6",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "976f8281-8e49-4570-bb72-9e1477dc4a53-4",
+        "image": "/tmp/claude-1000/-home-mustaphafs-Desktop-Desktop-test/29c144e2-9023-432a-8d88-90aaf09d23ed/scratchpad/snap/acquisition/frame-04-at-6.2s.png",
+        "time": 6.2,
+        "metadata": {
+          "width": 1280,
+          "height": 640,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795900009987,
+        "contentHash": "79f7e222306b728001a944d4fba3ee26fc8324b6d3bdc5b339f8133edac0ef54",
+        "revision": null,
+        "inputFingerprint": "ef255416afc901b65e7b099c4ee26c3c18a5d68150e1d64e9c03839aabc711c6",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "976f8281-8e49-4570-bb72-9e1477dc4a53-5",
+        "image": "/tmp/claude-1000/-home-mustaphafs-Desktop-Desktop-test/29c144e2-9023-432a-8d88-90aaf09d23ed/scratchpad/snap/acquisition/frame-05-at-9.6s.png",
+        "time": 9.6,
+        "metadata": {
+          "width": 1280,
+          "height": 640,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795900009987,
+        "contentHash": "048f06cd52e2de86469c753a2a627d206d96fa0c727c114df27ba997e1c13e42",
+        "revision": null,
+        "inputFingerprint": "ef255416afc901b65e7b099c4ee26c3c18a5d68150e1d64e9c03839aabc711c6",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "976f8281-8e49-4570-bb72-9e1477dc4a53-6",
+        "image": "/tmp/claude-1000/-home-mustaphafs-Desktop-Desktop-test/29c144e2-9023-432a-8d88-90aaf09d23ed/scratchpad/snap/acquisition/frame-06-at-10.5s.png",
+        "time": 10.5,
+        "metadata": {
+          "width": 1280,
+          "height": 640,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795900009987,
+        "contentHash": "3607c9226084634eed53c134fcb67b89946d366a4a3a2116e1e65e9b1add6712",
+        "revision": null,
+        "inputFingerprint": "ef255416afc901b65e7b099c4ee26c3c18a5d68150e1d64e9c03839aabc711c6",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "976f8281-8e49-4570-bb72-9e1477dc4a53-7",
+        "image": "/tmp/claude-1000/-home-mustaphafs-Desktop-Desktop-test/29c144e2-9023-432a-8d88-90aaf09d23ed/scratchpad/snap/acquisition/frame-07-at-11.95s.png",
+        "time": 11.95,
+        "metadata": {
+          "width": 1280,
+          "height": 640,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795900009987,
+        "contentHash": "5a2c55ff2fa2a8226688ef8c0cf244249be74c27a0021d7e08922e68704d3d13",
+        "revision": null,
+        "inputFingerprint": "ef255416afc901b65e7b099c4ee26c3c18a5d68150e1d64e9c03839aabc711c6",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "e81c33d7-9e7e-496d-88cd-645c31771134",
+      "completedAt": 1795900473861,
+      "output": "/home/mustaphafs/Desktop/Desktop/test/services_clips/out/frames_acquisition",
+      "status": "completed",
+      "revision": "81e540ac-10db-4794-b4f4-f5d6125a6707"
+    },
+    "retainedRevisions": [
+      "81e540ac-10db-4794-b4f4-f5d6125a6707"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

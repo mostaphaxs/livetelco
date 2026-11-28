@@ -92,7 +92,7 @@ export default function HowItWorks() {
   );
 
   return (
-    <section ref={ref} id="how" className="dark relative sec" data-bg-from="soft">
+    <section ref={ref} id="how" className="dark tone-deepblue relative sec" data-bg-from="pink">
       <Signal />
       <div className="container-x">
         <div className="grid items-end gap-6 lg:grid-cols-[1.2fr_1fr]">

@@ -16,7 +16,7 @@ export default function Portal() {
   });
 
   return (
-    <section ref={ref} id="portal" className="relative sec" data-bg-from="navy">
+    <section ref={ref} id="portal" className="tone-blue relative sec" data-bg-from="navy">
       <Signal />
       <div className="container-x">
         {/* words on the left, the portal film on the right (stacked below the words on small screens) */}

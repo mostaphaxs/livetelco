@@ -38,7 +38,7 @@ export default function Compliance() {
   );
 
   return (
-    <section ref={ref} id="compliance" className="relative sec" data-bg-from="navy">
+    <section ref={ref} id="compliance" className="tone-green relative sec" data-bg-from="deepblue">
       <Signal />
       <div className="container-x">
         {/* opens on the statement itself, large, with the proof beside it */}
