@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import LoopVideo from "./LoopVideo";
 import Signal from "./Signal";
 import { useInView } from "@/lib/motion";
 import { develop, fade, grow, q, signal, timeline, wipe } from "@/lib/reveal";
@@ -110,17 +110,17 @@ export default function HowItWorks() {
           </p>
         </div>
 
-        <div data-anim="wipe" className="frame relative mt-12 aspect-[16/9] w-full overflow-hidden bg-[#05090f]">
+        <div data-anim="wipe" className="frame relative mt-12 aspect-[16/9] w-full overflow-hidden bg-[#0b1220]">
           <video
             ref={video}
-            src="/media/how-it-works.mp4"
-            poster="/media/scenes/how-poster.webp"
+            src="/media/how/how-it-works.mp4"
+            poster="/media/how/how-it-works.webp"
             autoPlay
             muted
             loop
             playsInline
             preload="metadata"
-            aria-label="Animated teleport walkthrough showing satellites in LEO orbit linking to antennas, shelter, power and grid"
+            aria-label="Animation: a teleport is built in five steps: gate and fence, CCTV watched from the NOC, your antennas linked to a satellite, shelter with grid and backup power, and fibre to two carriers"
             className="h-full w-full object-cover"
           />
           <button
@@ -165,14 +165,13 @@ export default function HowItWorks() {
         <div ref={cardsRef} className="mt-20 grid gap-6 lg:grid-cols-2">
           <article data-anim="card" className="card overflow-hidden">
             <div data-anim="develop" className="relative bg-[#0b1220]">
-              <Image
-                src="/media/scenes/teleport.webp"
-                alt="Isometric view of a LiveTelco teleport compound with antennas, shelter and security"
-                width={720}
-                height={560}
-                sizes="(min-width: 1024px) 560px, 100vw"
-                className="aspect-[16/10] w-full object-cover"
-              />
+              <div className="relative aspect-[16/10]">
+                <LoopVideo
+                  src="/media/how/teleport.mp4"
+                  poster="/media/how/teleport.webp"
+                  label="Animation: a finished teleport on its owned plot, the on-site team walking between gate, shelter and antennas, and the power SLA filling to 99.5%"
+                />
+              </div>
             </div>
             <div className="p-7 sm:p-8">
               <h3 className="font-display text-xl font-semibold">
@@ -203,14 +202,13 @@ export default function HowItWorks() {
 
           <article data-anim="card" className="card overflow-hidden">
             <div data-anim="develop" className="bg-[#0b1220]">
-              <Image
-                src="/media/scenes/security.webp"
-                alt="Fenced teleport with electronic gate, CCTV night vision and an intrusion alert sent to the NOC"
-                width={740}
-                height={600}
-                sizes="(min-width: 1024px) 560px, 100vw"
-                className="aspect-[16/10] w-full object-cover"
-              />
+              <div className="relative aspect-[16/10]">
+                <LoopVideo
+                  src="/media/how/security-ops.mp4"
+                  poster="/media/how/security-ops.webp"
+                  label="Animation: a badge opens the electronic gate, night-vision cameras sweep the site, an intrusion on the fence alerts the NOC and is written to the audit trail"
+                />
+              </div>
             </div>
             <div className="p-7 sm:p-8">
               <h3 className="font-display text-xl font-semibold">Security comes first.</h3>
