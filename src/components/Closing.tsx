@@ -9,65 +9,60 @@ import { useInView } from "@/lib/motion";
 import { useSpotlight } from "@/lib/spotlight";
 import { develop, fade, power, q, signal, timeline } from "@/lib/reveal";
 
+// the three latest posts, as on livetelco.com (photos in public/news)
 const NEWS = [
   {
+    date: "2026-11-17",
+    href: "https://www.linkedin.com/feed/update/urn:li:activity:7528404232115351553/",
+    country: "Nigeria",
+    title: "Abuja teleport is officially live",
+    body: "Our new teleport facility in Abuja is built, powered and ready to connect Nigeria to the world, and we are welcoming our first customer.",
+    img: "/news/abuja.png",
+    cta: "Watch the video",
+  },
+  {
     date: "2026-10-30",
-    href: "https://livetelco.com/references/#post-2026-10-30-iso-iec-27001-renewed-for-a-2nd-year",
-    tag: "Certification",
-    title: "ISO/IEC 27001 renewed for a second year",
-    body: "LiveTelco passed its ISO/IEC 27001:2022 certification audit for the second consecutive year.",
-    img: "/media/scenes/security.webp",
+    href: "https://www.linkedin.com/feed/update/urn:li:activity:7521972387437764608/",
+    country: null,
+    title: "ISO/IEC 27001 renewed for a 2nd year",
+    body: "For the second consecutive year, LIVE TELCO has passed its ISO/IEC 27001:2022 certification audit, independently certified by MQA Certification UK Ltd.",
+    img: "/news/iso-27001.png",
+    cta: "Read more",
   },
   {
     date: "2026-09-22",
-    href: "https://livetelco.com/references/#post-2026-09-22-livetelco-egypt-one-year-in-operation",
-    tag: "Egypt",
+    href: "https://www.linkedin.com/posts/yves-nahas-live-telco_back-from-egypt-meeting-with-our-colleagues-ugcPost-7508232598830280704-pPDM/",
+    country: "Egypt",
     title: "LiveTelco Egypt: one year in operation",
-    body: "Back from Egypt after meetings with the local team, suppliers, customers, partners and officials.",
-    img: "/media/scenes/land.webp",
-  },
-  {
-    date: "2026-09-02",
-    href: "https://livetelco.com/references/#post-2026-09-02-speaking-at-itw-africa-datacloud-africa",
-    tag: "Events",
-    title: "Speaking at ITW Africa & Datacloud Africa",
-    body: "Partner Yves Nahas speaks in Nairobi on LEO satellite operators and teleports.",
-    img: "/media/scenes/serve.webp",
+    body: "Back from Egypt after meetings with the local team, suppliers, customers, partners and government officials. LiveTelco Egypt has now been in operation for a year.",
+    img: "/news/egypt.png",
+    cta: "Read more",
   },
 ];
 
 // news dates: ISO in the data, formatted for display (UTC, so server and browser agree)
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-// on-page sections where this page covers the topic, livetelco.com pages otherwise
+// footer quick links, as on livetelco.com (two columns)
 const SITE = "https://livetelco.com";
-const FOOTER: { title: string; links: [string, string][] }[] = [
-  {
-    title: "Company",
-    links: [
-      ["About us", "#how"],
-      ["References", `${SITE}/references/`],
-      ["Careers", `${SITE}/careers/`],
-      ["Code of conduct", `${SITE}/code-of-conduct/`],
-    ],
-  },
-  {
-    title: "Services",
-    links: [
-      ["Colocation", "#services"],
-      ["Security", "#compliance"],
-      ["Microwave", `${SITE}/microwave/`],
-      ["Resellers", `${SITE}/resellers/`],
-    ],
-  },
-  {
-    title: "Teleports",
-    links: [
-      ["Our teleports", "#network"],
-      ["Client portal", `${SITE}/portal/`],
-      ["Contact", "#quote"],
-    ],
-  },
+const QUICK_LINKS: [string, string][][] = [
+  [
+    ["Home", "/"],
+    ["Services", `${SITE}/services/`],
+    ["Our Teleports", `${SITE}/teleports/`],
+    ["How we work", `${SITE}/development/`],
+    ["References", `${SITE}/references/`],
+    ["Contact", `${SITE}/contact/`],
+    ["Code of Conduct", `${SITE}/code-of-conduct/`],
+  ],
+  [
+    ["About Us", `${SITE}/about/`],
+    ["Security", `${SITE}/security/`],
+    ["Microwave", `${SITE}/microwave/`],
+    ["Resellers", `${SITE}/resellers/`],
+    ["Careers", `${SITE}/careers/`],
+    ["Client Portal", `${SITE}/portal/`],
+  ],
 ];
 
 export default function Closing() {
@@ -120,7 +115,7 @@ export default function Closing() {
               >
                 <div
                   data-anim="develop"
-                  className="relative aspect-[16/9] overflow-hidden bg-[#0b1220]"
+                  className="relative aspect-[16/10] overflow-hidden bg-[#0b1220]"
                 >
                   <Image
                     src={n.img}
@@ -131,18 +126,17 @@ export default function Closing() {
                   />
                 </div>
                 <div className="flex flex-1 flex-col p-6">
-                  <div className="text-xs text-muted">
-                    {/* a country tag shows that country on the globe */}
-                    {SITES.some((s) => s.country === n.tag) ? (
-                      <CountryLink country={n.tag} className="font-semibold text-accent-ink" />
-                    ) : (
-                      <span className="font-semibold text-accent-ink">{n.tag}</span>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                    <span className="rounded-full bg-[#0a66c2]/12 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0a5aa8]">
+                      LinkedIn
+                    </span>
+                    <time dateTime={n.date}>{dateFmt.format(new Date(n.date))}</time>
+                    {/* a country we are in shows that country on the globe */}
+                    {n.country && SITES.some((s) => s.country === n.country) && (
+                      <CountryLink country={n.country} className="font-semibold text-accent-ink" />
                     )}
-                    <time dateTime={n.date} className="ml-3">
-                      {dateFmt.format(new Date(n.date))}
-                    </time>
                   </div>
-                  <h3 className="mt-2 text-lg font-semibold leading-snug">
+                  <h3 className="mt-3 text-lg font-semibold leading-snug">
                     {/* the whole card is clickable through this link (after:inset-0) */}
                     <a href={n.href} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
                       {n.title}
@@ -152,7 +146,7 @@ export default function Closing() {
                     {n.body}
                   </p>
                   <span aria-hidden="true" className="link mt-auto pt-5 text-sm group-hover:underline group-hover:underline-offset-4">
-                    Read more
+                    {n.cta}
                   </span>
                 </div>
               </article>
@@ -207,36 +201,50 @@ export default function Closing() {
       </section>
 
       <footer className="dark">
-        <div className="container-x grid gap-12 py-16 md:grid-cols-[1.4fr_2fr]">
+        <div className="container-x grid gap-12 py-16 md:grid-cols-[1.4fr_1fr]">
           <div>
-            <Logo />
-            <p className="mt-6 max-w-xs text-sm leading-relaxed text-muted">
+            <div className="flex flex-wrap items-center gap-5">
+              <Logo />
+              {/* trust: the ISO badge, named, next to the logo */}
+              <span className="flex items-center gap-2.5 sm:border-l sm:border-white/15 sm:pl-5">
+                <Image
+                  src="/media/iso-27001-white.png"
+                  alt="ISO/IEC 27001:2022 certified"
+                  width={240}
+                  height={240}
+                  className="h-12 w-12"
+                />
+                <span className="text-xs leading-snug text-muted">
+                  <span className="block font-semibold text-white">ISO/IEC 27001:2022</span>
+                  Certified for the second year
+                </span>
+              </span>
+            </div>
+            <p className="mt-6 max-w-md text-sm leading-relaxed text-muted">
+              <strong className="font-semibold text-white">Who we serve:</strong> Mainly LEO constellations, and also GEO
+              and MEO operators, broadcasters and any operator needing an in-country ground station.
+            </p>
+            <p className="mt-6 max-w-xs text-sm font-semibold leading-relaxed text-white">
               Building 029 – Office 089, SRTIP, Sharjah, United Arab Emirates
             </p>
-            <div className="mt-4 space-y-1 text-sm">
-              <a
-                className="block text-muted hover:text-white"
-                href="mailto:contact@livetelco.com"
-              >
+            <div className="mt-4 space-y-1.5 text-sm">
+              <a className="block text-muted hover:text-white" href="mailto:contact@livetelco.com">
                 contact@livetelco.com
               </a>
-              <a
-                className="block text-muted hover:text-white"
-                href="tel:+97145146792"
-              >
+              <a className="block text-muted hover:text-white" href="tel:+97145146792">
                 +971 4 514 6792
+              </a>
+              <a className="block text-muted hover:text-white" href="https://wa.me/971561779548">
+                WhatsApp +971 56 177 9548
               </a>
             </div>
           </div>
-          <nav
-            aria-label="Footer"
-            className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3"
-          >
-            {FOOTER.map((col) => (
-              <div key={col.title}>
-                <div className="font-semibold text-white">{col.title}</div>
-                <ul className="mt-4 space-y-2.5">
-                  {col.links.map(([label, href]) => (
+          <nav aria-label="Quick links" className="text-sm">
+            <div className="font-semibold text-white">Quick links</div>
+            <div className="mt-4 grid grid-cols-2 gap-x-8">
+              {QUICK_LINKS.map((col, c) => (
+                <ul key={c} className="space-y-2.5">
+                  {col.map(([label, href]) => (
                     <li key={label}>
                       <a href={href} className="text-muted transition-colors hover:text-white">
                         {label}
@@ -244,14 +252,11 @@ export default function Closing() {
                     </li>
                   ))}
                 </ul>
-              </div>
-            ))}
+              ))}
+            </div>
           </nav>
         </div>
-        <div className="container-x flex flex-wrap justify-between gap-2 border-t border-line py-6 text-xs text-muted">
-          <span>© 2026 LiveTelco. All rights reserved.</span>
-          <span>ISO/IEC 27001:2022 certified</span>
-        </div>
+        <div className="container-x border-t border-line py-6 text-xs text-muted">Copyright © 2026 LiveTelco</div>
       </footer>
     </>
   );

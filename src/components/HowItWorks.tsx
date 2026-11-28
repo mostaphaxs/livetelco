@@ -52,7 +52,8 @@ export default function HowItWorks() {
     const v = video.current;
     if (!v) return;
     v.muted = true;
-    let onScreen = true;
+    // starts (and so starts downloading) only once the film is on screen
+    let onScreen = false;
     const tryPlay = () => onScreen && !pausedRef.current && v.paused && v.play().catch(() => {});
     const io = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
@@ -61,7 +62,6 @@ export default function HowItWorks() {
     });
     io.observe(v);
     v.addEventListener("canplay", tryPlay);
-    tryPlay();
     return () => {
       io.disconnect();
       v.removeEventListener("canplay", tryPlay);
@@ -115,11 +115,10 @@ export default function HowItWorks() {
             ref={video}
             src="/media/how/how-it-works.mp4"
             poster="/media/how/how-it-works.webp"
-            autoPlay
             muted
             loop
             playsInline
-            preload="metadata"
+            preload="none"
             aria-label="Animation: a teleport is built in five steps: gate and fence, CCTV watched from the NOC, your antennas linked to a satellite, shelter with grid and backup power, and fibre to two carriers"
             className="h-full w-full object-cover"
           />

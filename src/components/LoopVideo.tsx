@@ -24,11 +24,21 @@ export default function LoopVideo({
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
+  // the file is only requested once the clip comes near the screen (the poster shows until then)
+  const [near, setNear] = useState(false);
   const pausedRef = useRef(false);
 
   useEffect(() => {
     const v = video.current;
-    if (!v) return;
+    if (!v || near) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "400px 0px" });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [near]);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v || !near) return;
     v.muted = true; // React does not reflect `muted` as an attribute; autoplay needs the property
     let onScreen = false;
     const tryPlay = () => {
@@ -45,7 +55,7 @@ export default function LoopVideo({
       io.disconnect();
       v.removeEventListener("canplay", tryPlay);
     };
-  }, []);
+  }, [near]);
 
   const toggle = () => {
     const v = video.current;
@@ -60,12 +70,12 @@ export default function LoopVideo({
     <div className={`absolute inset-0 ${className}`}>
       <video
         ref={video}
-        src={src}
+        src={near ? src : undefined}
         poster={poster}
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         aria-label={label}
         className={`h-full w-full ${fit === "contain" ? "object-contain" : "object-cover"}`}
       />

@@ -42,6 +42,8 @@ const STATUS: Record<Site["kind"], string> = { teleport: "Teleport", tower: "Tow
 export default function Network() {
   const [active, setActive] = useState(0);
   const [ready, setReady] = useState(false);
+  // three.js and the Earth textures load only when the visitor scrolls near the section
+  const [near, setNear] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const now = useNow(60_000);
@@ -52,6 +54,14 @@ export default function Network() {
     setPickedFor(active);
     setPicked(null);
   }
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "1200px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
 
   // where the visitor is inside the tall track decides which stop is on show
   useEffect(() => {
@@ -137,7 +147,7 @@ export default function Network() {
           <div className="globe-stage absolute inset-x-0 top-[88px] h-[44%] lg:inset-y-0 lg:right-[calc(448px+clamp(20px,5vw,96px))] lg:h-auto">
             {!ready && <GlobeLoader />}
             <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
-              <Globe onReady={() => setReady(true)} region={stop.globe} focusCity={picked} />
+              {near && <Globe onReady={() => setReady(true)} region={stop.globe} focusCity={picked} />}
             </div>
           </div>
 

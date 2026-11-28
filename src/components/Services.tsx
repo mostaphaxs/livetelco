@@ -135,6 +135,10 @@ export default function Services() {
             </article>
           ))}
         </div>
+        <p data-anim="fade" className="mt-8 max-w-3xl text-sm leading-relaxed text-muted">
+          <strong className="font-semibold text-heading">Who we serve:</strong> Mainly LEO constellations, and also GEO
+          and MEO operators, broadcasters and any operator needing an in-country ground station.
+        </p>
       </div>
     </section>
   );
