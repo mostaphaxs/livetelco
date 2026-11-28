@@ -93,20 +93,20 @@ export default function Closing() {
       <section ref={newsRef} id="news" className="tone-sun relative sec">
         <Signal />
         <div className="container-x">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p data-anim="fade" className="eyebrow">
-                News
-              </p>
-              <h2 data-anim="fade" className="h-section mt-4">
-                Latest from LiveTelco
-              </h2>
-            </div>
-            <a href={`${SITE}/references/`} data-anim="fade" className="link text-sm">
+          {/* heading on the left, the three posts beside it */}
+          <div className="grid gap-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-14">
+          <div>
+            <p data-anim="fade" className="eyebrow">
+              News
+            </p>
+            <h2 data-anim="fade" className="h-section mt-4">
+              Latest from LiveTelco
+            </h2>
+            <a href={`${SITE}/references/`} data-anim="fade" className="link mt-5 inline-block text-sm">
               All news and references
             </a>
           </div>
-          <div ref={spot} className="mt-12 grid gap-6 md:grid-cols-3">
+          <div ref={spot} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {NEWS.map((n) => (
               <article
                 key={n.title}
@@ -115,17 +115,17 @@ export default function Closing() {
               >
                 <div
                   data-anim="develop"
-                  className="relative aspect-[16/10] overflow-hidden bg-[#0b1220]"
+                  className="relative aspect-[2/1] overflow-hidden bg-[#0b1220]"
                 >
                   <Image
                     src={n.img}
                     alt=""
                     fill
-                    sizes="(min-width: 768px) 380px, 100vw"
+                    sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                   />
                 </div>
-                <div className="flex flex-1 flex-col p-6">
+                <div className="flex flex-1 flex-col p-5">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                     <span className="rounded-full bg-[#0a66c2]/12 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0a5aa8]">
                       LinkedIn
@@ -136,21 +136,22 @@ export default function Closing() {
                       <CountryLink country={n.country} className="font-semibold text-accent-ink" />
                     )}
                   </div>
-                  <h3 className="mt-3 text-lg font-semibold leading-snug">
+                  <h3 className="mt-2.5 text-base font-semibold leading-snug">
                     {/* the whole card is clickable through this link (after:inset-0) */}
                     <a href={n.href} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
                       {n.title}
                     </a>
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                  <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted">
                     {n.body}
                   </p>
-                  <span aria-hidden="true" className="link mt-auto pt-5 text-sm group-hover:underline group-hover:underline-offset-4">
+                  <span aria-hidden="true" className="link mt-auto pt-3.5 text-sm group-hover:underline group-hover:underline-offset-4">
                     {n.cta}
                   </span>
                 </div>
               </article>
             ))}
+          </div>
           </div>
         </div>
       </section>
