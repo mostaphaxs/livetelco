@@ -14,22 +14,23 @@ import { KIND_META, SITES, siteLocalTime, type Site } from "@/lib/locations";
   The network as a guided tour. The section is tall; its content stays pinned while the
   visitor scrolls through it, and each part of the scroll is one stop: the globe flies to a
   region, its sites light up (planned ones included) and the card on the right lists them.
-  The last stop pulls back to the whole network, with every live site linked to the HQ.
+  It opens on the whole network, with every live site linked to the HQ, then visits each region.
+  Any site in the card can be clicked: the globe flies to it and holds there until the next stop.
 */
 interface Stop {
   name: string;
   globe: GlobeRegion;
 }
 const STOPS: Stop[] = [
-  { name: "The Gulf", globe: { id: "gulf", lat: 25, lon: 50, zoom: 0.7, countries: ["Saudi Arabia", "UAE", "Pakistan"] } },
+  { name: "The whole network", globe: { id: "all", lat: 22, lon: 22, zoom: 1.12, countries: null, arcs: true } },
+  { name: "The Gulf", globe: { id: "gulf", lat: 25, lon: 50, zoom: 0.84, countries: ["Saudi Arabia", "UAE", "Pakistan"] } },
   {
     name: "Eastern Mediterranean & Europe",
-    globe: { id: "med", lat: 44, lon: 22, zoom: 0.82, countries: ["Cyprus", "Lebanon", "Croatia", "Norway"] },
+    globe: { id: "med", lat: 44, lon: 22, zoom: 0.92, countries: ["Cyprus", "Lebanon", "Croatia", "Norway"] },
   },
-  { name: "North Africa", globe: { id: "north", lat: 29, lon: 15, zoom: 0.76, countries: ["Egypt", "Morocco"] } },
-  { name: "West Africa", globe: { id: "west", lat: 10, lon: -5, zoom: 0.74, countries: ["Nigeria", "Ghana", "Senegal"] } },
-  { name: "East & Central Africa", globe: { id: "east", lat: -4, lon: 27, zoom: 0.76, countries: ["Tanzania", "DR Congo"] } },
-  { name: "The whole network", globe: { id: "all", lat: 22, lon: 22, zoom: 1, countries: null, arcs: true } },
+  { name: "North Africa", globe: { id: "north", lat: 29, lon: 15, zoom: 0.86, countries: ["Egypt", "Morocco"] } },
+  { name: "West Africa", globe: { id: "west", lat: 10, lon: -5, zoom: 0.84, countries: ["Nigeria", "Ghana", "Senegal"] } },
+  { name: "East & Central Africa", globe: { id: "east", lat: -4, lon: 27, zoom: 0.86, countries: ["Tanzania", "DR Congo"] } },
 ];
 
 const LIVE = SITES.filter((s) => s.kind !== "future");
@@ -41,9 +42,16 @@ const STATUS: Record<Site["kind"], string> = { teleport: "Teleport", tower: "Tow
 export default function Network() {
   const [active, setActive] = useState(0);
   const [ready, setReady] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const now = useNow(60_000);
   const stop = STOPS[active];
+  // a new stop drops the site picked on the previous one
+  const [pickedFor, setPickedFor] = useState(active);
+  if (pickedFor !== active) {
+    setPickedFor(active);
+    setPicked(null);
+  }
 
   // where the visitor is inside the tall track decides which stop is on show
   useEffect(() => {
@@ -124,10 +132,24 @@ export default function Network() {
       {/* the tall track: one stretch of scroll per stop */}
       <div ref={trackRef} style={{ height: `calc(100svh + ${STOPS.length * 60}svh)` }}>
         <div className="sticky top-[72px] h-[calc(100svh-72px)]">
-          <div className="container-x grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-4 py-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-1 lg:items-center lg:gap-12 lg:py-8">
-            {/* left: heading over the globe */}
-            <div className="relative flex min-h-0 flex-col lg:h-full">
-              <div className="relative z-10 max-w-md lg:absolute lg:left-0 lg:top-0">
+          {/* the globe's stage: the whole left side of the section (the top half on phones), with soft
+              edges, so the globe has room to zoom into a region without being clipped by a box */}
+          <div className="globe-stage absolute inset-x-0 top-[88px] h-[44%] lg:inset-y-0 lg:right-[calc(448px+clamp(20px,5vw,96px))] lg:h-auto">
+            {!ready && <GlobeLoader />}
+            <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
+              <Globe onReady={() => setReady(true)} region={stop.globe} focusCity={picked} />
+            </div>
+          </div>
+
+          {/* the words sit above the globe; only the controls catch the pointer, so the globe stays draggable */}
+          <div className="pointer-events-none container-x relative z-10 flex h-full flex-col justify-between gap-4 py-4 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-center lg:gap-12 lg:py-8">
+            {/* left: the heading, on a soft fade of the section colour so it reads over the Earth */}
+            <div className="relative self-start">
+              <div
+                aria-hidden="true"
+                className="absolute -left-40 -top-24 h-[360px] w-[680px] bg-[radial-gradient(closest-side,var(--navy)_45%,transparent)] opacity-90"
+              />
+              <div className="relative max-w-md">
                 <h2 data-anim="fade" className="h-section text-[clamp(1.6rem,3vw,2.8rem)] [text-shadow:0_2px_24px_rgba(5,9,15,.9)]">
                   {LIVE.length} locations in {LIVE_COUNTRIES} countries.{" "}
                   <span className="text-[#8d9bb0]">{PLANNED} more on the way.</span>
@@ -136,16 +158,10 @@ export default function Network() {
                   Scroll through the regions, or drag the globe. Every plot is owned by LiveTelco or held on a long-term lease.
                 </p>
               </div>
-              <div className="relative mx-auto mt-2 aspect-square h-full max-h-full min-h-0 max-w-full lg:mt-0 lg:h-auto lg:w-full lg:max-w-[min(640px,calc(100svh-200px))]">
-                {!ready && <GlobeLoader />}
-                <div className={`absolute inset-[-12%] transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
-                  <Globe onReady={() => setReady(true)} region={stop.globe} />
-                </div>
-              </div>
             </div>
 
             {/* right: where we are in the tour, and the region on show */}
-            <div className="relative z-10 min-h-0">
+            <div className="pointer-events-auto relative min-h-0 max-h-[46%] lg:max-h-full">
               <ol className="mb-4 hidden gap-1 lg:grid" aria-label="Regions">
                 {STOPS.map((s, i) => (
                   <li key={s.globe.id}>
@@ -212,16 +228,28 @@ export default function Network() {
                             </div>
                             <ul className="mt-2 flex flex-wrap gap-1.5">
                               {sites.map((s) => (
-                                <li
-                                  key={s.city}
-                                  className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs ${
-                                    s.kind === "future" ? "border-dashed border-white/20 text-[#b9d6ff]" : "border-white/15 text-[#dbe3ee]"
-                                  }`}
-                                  title={STATUS[s.kind]}
-                                >
-                                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: KIND_META[s.kind].color }} />
-                                  {s.city}
-                                  <span className="sr-only">({STATUS[s.kind]})</span>
+                                <li key={s.city}>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      // cleared first, so picking the same site again flies back to it
+                                      setPicked(null);
+                                      requestAnimationFrame(() => setPicked(s.city));
+                                    }}
+                                    aria-pressed={picked === s.city}
+                                    title={`Show ${s.city} on the globe (${STATUS[s.kind]})`}
+                                    className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs transition-colors ${
+                                      picked === s.city
+                                        ? "border-[#07b6ff] bg-[#07b6ff]/20 text-white"
+                                        : s.kind === "future"
+                                          ? "border-dashed border-white/20 text-[#b9d6ff] hover:border-white/50 hover:text-white"
+                                          : "border-white/15 text-[#dbe3ee] hover:border-white/50 hover:text-white"
+                                    }`}
+                                  >
+                                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: KIND_META[s.kind].color }} />
+                                    {s.city}
+                                    <span className="sr-only">({STATUS[s.kind]})</span>
+                                  </button>
                                 </li>
                               ))}
                             </ul>
@@ -250,6 +278,7 @@ export default function Network() {
                     <a href="#quote" className="btn btn-primary mt-5">
                       Check site availability
                     </a>
+                    <p className="mt-4 text-xs text-muted">Scroll on to visit each region and its sites.</p>
                   </>
                 )}
 

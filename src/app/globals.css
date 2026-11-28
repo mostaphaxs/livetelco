@@ -435,12 +435,27 @@ html.intro-logo-pending header a[aria-label="LiveTelco home"] {
 .globe-label:hover .globe-label-inner {
   border-color: rgba(255, 255, 255, 0.5);
 }
+/* the Network globe's stage: its edges fade out instead of cutting the planet off */
+.globe-stage {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(to right, transparent, #000 6%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(to right, transparent, #000 6%, #000 88%, transparent);
+  mask-composite: intersect;
+}
 /* planned sites: shown only on their region's stop of the tour, in a lighter, dashed style */
 .globe-label.is-planned .globe-label-inner {
   color: #b9d6ff;
   background: rgba(8, 16, 30, 0.4);
   border-style: dashed;
   border-color: rgba(96, 165, 250, 0.55);
+}
+.globe-label.is-planned.is-focus .globe-label-inner {
+  color: #0b1626;
+  background: #fff;
+  border-color: #fff;
+  font-weight: 600;
 }
 
 /* ---------- header (matches livetelco.com) ---------- */

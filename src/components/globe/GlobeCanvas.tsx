@@ -178,12 +178,21 @@ const markerFrag = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;
     if (d > 1.0) discard;
-    float core = smoothstep(0.26, 0.18, d);
-    float edge = smoothstep(0.34, 0.26, d) - core;           // thin white outline
-    float r = fract(uTime * 0.35 + vPhase);
-    float ring = smoothstep(0.05, 0.0, abs(d - (0.3 + r * 0.7))) * (1.0 - r) * 0.6;
-    vec3 c = mix(vColor, vec3(1.0), edge);
-    gl_FragColor = vec4(c, (core + edge + ring) * vFacing);
+    // on the exact spot: a sharp dot with a white rim, set in a thin dark halo so it stands out on
+    // bright desert as well as dark sea; around it a soft glow and a pulse ring in the site colour
+    float r = fract(uTime * 0.45 + vPhase);
+    float ring = smoothstep(0.06, 0.0, abs(d - (0.24 + r * 0.76))) * (1.0 - r) * 0.8;
+    float glow = exp(-d * d * 7.0) * 0.7;
+    vec3 col = vColor;
+    float a = max(glow, ring);
+    float halo = smoothstep(0.3, 0.22, d);
+    col = mix(col, vec3(0.02, 0.05, 0.1), halo);
+    a = mix(a, 0.75, halo);
+    float dot_ = smoothstep(0.18, 0.13, d);
+    float rim = dot_ - smoothstep(0.13, 0.09, d);
+    col = mix(col, mix(vColor * 1.15, vec3(1.0), rim * 0.9), dot_);
+    a = mix(a, 1.0, dot_);
+    gl_FragColor = vec4(col, a * vFacing);
   }
 `;
 
@@ -244,7 +253,7 @@ const arcFrag = /* glsl */ `
     float p = fract(uTime * 0.3 + vPhase);
     float pulse = smoothstep(0.07, 0.0, abs(vT - p));
     float ends = smoothstep(0.0, 0.05, vT) * smoothstep(1.0, 0.95, vT);
-    gl_FragColor = vec4(uColor, (0.2 + pulse * 0.9) * ends * uFade);
+    gl_FragColor = vec4(mix(uColor, vec3(1.0), pulse * 0.6), (0.55 + pulse) * ends * uFade);
   }
 `;
 
@@ -463,7 +472,7 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity, region }:
         siteLocal[i].toArray(pos, i * 3);
         c.setHex(KIND_META[s.kind].hex).toArray(col, i * 3);
         phase[i] = Math.random();
-        size[i] = s.kind === "future" ? 34 : 52;
+        size[i] = s.kind === "future" ? 62 : 86;
         appear[i] = reduced ? 1 : 0;
       });
       markerGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
@@ -666,7 +675,7 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity, region }:
         const i = SITES.findIndex((s) => s.city === city);
         if (i < 0 || !started) return;
         if (i !== focusIdx) focusOn(i);
-        pausedUntil = performance.now() + 8000;
+        pausedUntil = region ? Infinity : performance.now() + 8000;
       },
       setRegion,
     };
@@ -785,7 +794,7 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity, region }:
       const el = (e.target as HTMLElement).closest<HTMLElement>("[data-site-label]");
       if (!el) return;
       focusOn(Number(el.dataset.idx));
-      pausedUntil = performance.now() + 9000;
+      pausedUntil = region ? Infinity : performance.now() + 9000;
     };
     labelHost.addEventListener("click", onLabelClick);
 
@@ -816,7 +825,11 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity, region }:
 
     const frame = (now: number) => {
       raf = 0;
-      const dt = Math.min((now - last) / 1000, 0.05);
+      // never negative: the frame timestamp can be a little earlier than the last reading
+      const raw = Math.min(Math.max((now - last) / 1000, 0), 0.5);
+      const dt = Math.min(raw, 0.05);
+      // easing measured in real time, so the globe arrives just as fast on a slow device
+      const ease = (perFrame: number) => 1 - Math.pow(1 - perFrame, Math.max(raw, 1 / 120) * 60);
       last = now;
       elapsed += dt; // satellites, clouds and pulses keep their normal pace with reduced motion too
       U.uTime.value = elapsed;
@@ -834,7 +847,7 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity, region }:
         targetSpin = spinY + wrapAngle(spinForLon(region.lon) - spinY);
         targetTilt = THREE.MathUtils.clamp((region.lat * Math.PI) / 180, -0.45, 0.9);
       }
-      const k = Math.min(1, dt * 2.2);
+      const k = ease(0.036);
       zoom.cur += (zoom.target - zoom.cur) * k;
       arcShow.cur += (arcShow.target - arcShow.cur) * k;
       arcMat.uniforms.uFade.value = arcShow.cur;
@@ -854,8 +867,8 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity, region }:
         spinY += vel;
         targetSpin += vel;
         if (now < pausedUntil) targetSpin += dt * 0.03;
-        spinY += (targetSpin - spinY) * 0.03;
-        tiltX += (targetTilt - tiltX) * 0.03;
+        spinY += (targetSpin - spinY) * ease(0.03);
+        tiltX += (targetTilt - tiltX) * ease(0.03);
       }
       spin.rotation.y = spinY + intro.spin;
       tilt.rotation.x = tiltX;
