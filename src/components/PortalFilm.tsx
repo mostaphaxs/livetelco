@@ -630,7 +630,6 @@ export default function PortalFilm() {
   const [box, setBox] = useState({ w: W, h: H });
   const [t, setT] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [focusX, setFocusX] = useState(520); // where the phone view pans to
   const onScreen = useRef(false);
   const pointer = useRef<HTMLDivElement>(null);
   const arrow = useRef<SVGSVGElement>(null);
@@ -687,7 +686,6 @@ export default function PortalFilm() {
     const len = Math.hypot(dx, dy) || 1;
     const bend = len * 0.16 * (cueIndex % 2 ? -1 : 1);
     const mid = { x: from.x + dx / 2 + (-dy / len) * bend, y: from.y + dy / 2 + (dx / len) * bend };
-    setFocusX(to.x);
 
     let raf = 0;
     let timer = 0;
@@ -716,8 +714,8 @@ export default function PortalFilm() {
     };
   }, [scene, cueIndex]);
 
-  const scale = Math.max(box.w / W, box.h / H);
-  const panX = Math.round(Math.min(0, Math.max(box.w - W * scale, box.w / 2 - focusX * scale)));
+  // the whole portal screen at every size: no cropping, no panning (on phones it is simply smaller)
+  const scale = Math.min(box.w / W, box.h / H);
 
   const screens = [
     <Overview key={0} local={local} clock={t} />,
@@ -734,12 +732,11 @@ export default function PortalFilm() {
         ref={host}
         role="img"
         aria-label={`Animated walkthrough of the LiveTelco client portal. ${CAPTIONS.join(" ")}`}
-        className="relative aspect-[9/10] overflow-hidden rounded-2xl sm:aspect-[16/10] border border-white/10 bg-[#0f141b] shadow-[0_50px_100px_-40px_rgba(5,9,15,.7)]"
+        className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/10 bg-[#0f141b] shadow-[0_50px_100px_-40px_rgba(5,9,15,.7)]"
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 select-none transition-transform duration-[850ms] ease-[cubic-bezier(.77,0,.175,1)]"
-          style={panX ? { transform: `translateX(${panX}px)` } : undefined}
         >
         <div ref={stage} className="pf-stage absolute left-0 top-0 flex text-[#c9d2de]" style={{ width: W, height: H, zoom: scale }}>
           {/* sidebar */}

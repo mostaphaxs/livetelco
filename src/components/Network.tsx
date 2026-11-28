@@ -46,6 +46,10 @@ export default function Network() {
   const [near, setNear] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const now = useNow(60_000);
   const stop = STOPS[active];
   // a new stop drops the site picked on the previous one
@@ -62,6 +66,30 @@ export default function Network() {
     io.observe(el);
     return () => io.disconnect();
   }, [near]);
+
+  // the globe's stage starts just under the heading, and on phones ends just above the card,
+  // so the words never sit on top of the Earth (measured, so it holds however the heading wraps)
+  useEffect(() => {
+    const panel = panelRef.current;
+    const stage = stageRef.current;
+    const head = headRef.current;
+    const card = cardRef.current;
+    if (!panel || !stage || !head || !card) return;
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const place = () => {
+      const p = panel.getBoundingClientRect();
+      stage.style.top = `${Math.round(head.getBoundingClientRect().bottom - p.top + (wide.matches ? 4 : 0))}px`;
+      stage.style.bottom = wide.matches ? "0px" : `${Math.round(p.bottom - card.getBoundingClientRect().top + 4)}px`;
+    };
+    const ro = new ResizeObserver(place);
+    [panel, head, card].forEach((el) => ro.observe(el));
+    wide.addEventListener("change", place);
+    place();
+    return () => {
+      ro.disconnect();
+      wide.removeEventListener("change", place);
+    };
+  }, []);
 
   // where the visitor is inside the tall track decides which stop is on show
   useEffect(() => {
@@ -141,10 +169,10 @@ export default function Network() {
       <Signal />
       {/* the tall track: one stretch of scroll per stop */}
       <div ref={trackRef} style={{ height: `calc(100svh + ${STOPS.length * 60}svh)` }}>
-        <div className="sticky top-[72px] h-[calc(100svh-72px)]">
+        <div ref={panelRef} className="sticky top-[72px] h-[calc(100svh-72px)]">
           {/* the globe's stage: the whole left side of the section (the top half on phones), with soft
               edges, so the globe has room to zoom into a region without being clipped by a box */}
-          <div className="globe-stage absolute inset-x-0 top-[88px] h-[44%] lg:inset-y-0 lg:right-[calc(448px+clamp(20px,5vw,96px))] lg:h-auto">
+          <div ref={stageRef} className="globe-stage absolute inset-x-0 top-[120px] bottom-[50%] lg:right-[calc(448px+clamp(20px,5vw,96px))]">
             {!ready && <GlobeLoader />}
             <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
               {near && <Globe onReady={() => setReady(true)} region={stop.globe} focusCity={picked} />}
@@ -154,12 +182,8 @@ export default function Network() {
           {/* the words sit above the globe; only the controls catch the pointer, so the globe stays draggable */}
           <div className="pointer-events-none container-x relative z-10 flex h-full flex-col justify-between gap-4 py-4 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-center lg:gap-12 lg:py-8">
             {/* left: the heading, on a soft fade of the section colour so it reads over the Earth */}
-            <div className="relative self-start">
-              <div
-                aria-hidden="true"
-                className="absolute -left-40 -top-24 h-[360px] w-[680px] bg-[radial-gradient(closest-side,var(--navy)_45%,transparent)] opacity-90"
-              />
-              <div className="relative max-w-md">
+            <div ref={headRef} className="relative self-start">
+              <div className="relative max-w-md lg:max-w-2xl">
                 <h2 data-anim="fade" className="h-section text-[clamp(1.6rem,3vw,2.8rem)] [text-shadow:0_2px_24px_rgba(5,9,15,.9)]">
                   {LIVE.length} locations in {LIVE_COUNTRIES} countries.{" "}
                   <span className="text-[#8d9bb0]">{PLANNED} more on the way.</span>
@@ -171,7 +195,7 @@ export default function Network() {
             </div>
 
             {/* right: where we are in the tour, and the region on show */}
-            <div className="pointer-events-auto relative min-h-0 max-h-[46%] lg:max-h-full">
+            <div ref={cardRef} className="pointer-events-auto relative min-h-0 max-h-[46%] lg:max-h-full">
               <ol className="mb-4 hidden gap-1 lg:grid" aria-label="Regions">
                 {STOPS.map((s, i) => (
                   <li key={s.globe.id}>
