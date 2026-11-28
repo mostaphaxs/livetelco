@@ -227,7 +227,7 @@ export default function HowItWorks() {
                       viewBox="0 0 24 24"
                       fill="none"
                       aria-hidden="true"
-                      className="mt-0.5 shrink-0 text-green"
+                      className="mt-0.5 shrink-0 text-[var(--tone,var(--green))]"
                     >
                       <path
                         d="M5 12.5l4.5 4.5L19 7.5"

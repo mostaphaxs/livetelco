@@ -105,7 +105,7 @@ export default function Services() {
           </div>
           <div
             data-anim="power"
-            className="relative aspect-video bg-[#0b1220] lg:aspect-auto lg:min-h-[260px]"
+            className="tone-media relative aspect-video lg:aspect-auto lg:min-h-[260px]"
           >
             <LoopVideo
               src="/media/services/colocation.mp4"
@@ -123,7 +123,7 @@ export default function Services() {
               data-anim="card"
               className="card card-hover spot group overflow-hidden"
             >
-              <div className="relative aspect-[2/1] overflow-hidden border-b border-line bg-[#0b1220]">
+              <div className="tone-media relative aspect-[2/1] overflow-hidden border-b border-line">
                 <LoopVideo src={`${s.clip}.mp4`} poster={`${s.clip}.webp`} label={s.label} />
               </div>
               <div className="p-6 pt-5">

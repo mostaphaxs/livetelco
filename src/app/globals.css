@@ -54,35 +54,55 @@
 .tone-orange {
   --tone: #fe6930;
   --accent-ink: #a3380a;
-  --muted: #4b5565;
+  --heading: #311a0c;
+  --text: #51311f;
+  --muted: #6a452f;
+  --line: rgba(172, 99, 57, 0.22);
+  --deep: #281620;
   --bg: #ffd9c2;
   background: var(--bg);
 }
 .tone-pink {
   --tone: #fe58ae;
   --accent-ink: #9c0f53;
-  --muted: #4b5565;
+  --heading: #310c1f;
+  --text: #511f38;
+  --muted: #6a2f4d;
+  --line: rgba(172, 57, 115, 0.22);
+  --deep: #28121f;
   --bg: #fdcfe6;
   background: var(--bg);
 }
 .tone-green {
   --tone: #4fae12;
   --accent-ink: #335f0f;
-  --muted: #4b5565;
+  --heading: #1c310c;
+  --text: #34511f;
+  --muted: #486a2f;
+  --line: rgba(105, 172, 57, 0.22);
+  --deep: #172820;
   --bg: #d6f1bd;
   background: var(--bg);
 }
 .tone-blue {
   --tone: #3d8ef0;
   --accent-ink: #1a52a3;
-  --muted: #4b5565;
+  --heading: #0c1c31;
+  --text: #1f3451;
+  --muted: #2f486a;
+  --line: rgba(57, 105, 172, 0.22);
+  --deep: #0b1728;
   --bg: #cfe2ff;
   background: var(--bg);
 }
 .tone-sun {
   --tone: #f59a2c;
   --accent-ink: #7f4a06;
-  --muted: #4b5565;
+  --heading: #31220c;
+  --text: #513c1f;
+  --muted: #6a512f;
+  --line: rgba(172, 124, 57, 0.22);
+  --deep: #281c20;
   --bg: #ffe2b8;
   background: var(--bg);
 }
@@ -95,7 +115,11 @@
 .tone-sun {
   --panel: rgba(255, 255, 255, 0.5);
   --soft: rgba(255, 255, 255, 0.45);
-  --line: rgba(11, 22, 38, 0.12);
+  color: var(--text);
+}
+/* the service clips keep their own navy background in every section */
+.tone-media {
+  background: #0b1220;
 }
 .dark.tone-deepblue {
   --tone: #93c8fe;

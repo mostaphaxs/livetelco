@@ -41,7 +41,7 @@ const X = (
     viewBox="0 0 24 24"
     fill="none"
     aria-hidden="true"
-    className="mt-0.5 shrink-0 text-[#9aa6b6]"
+    className="mt-0.5 shrink-0 text-muted opacity-70"
   >
     <path
       d="M7 7l10 10M17 7L7 17"

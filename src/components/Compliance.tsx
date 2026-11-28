@@ -51,7 +51,7 @@ export default function Compliance() {
               Every LiveTelco teleport comes with its licence, local-authority approvals and the zoning that allows RF
               and satellite operations. Operators install on land that is ready, not on a promise.
             </p>
-            <div data-anim="fade" className="mt-6 inline-flex items-center gap-3 rounded-lg bg-soft px-4 py-3 text-sm">
+            <div data-anim="fade" className="mt-6 inline-flex items-center gap-3 rounded-lg border border-[color-mix(in_srgb,var(--tone,var(--accent))_45%,transparent)] bg-[color-mix(in_srgb,var(--tone,var(--accent))_16%,transparent)] px-4 py-3 text-sm">
               <span className="font-semibold text-heading">ISO/IEC 27001:2022</span>
               <span className="text-muted">certified for the second year</span>
             </div>
@@ -68,7 +68,8 @@ export default function Compliance() {
           />
           {ROWS.map((r) => (
             <li key={r.title} data-anim="row" className="relative">
-              <span className="relative inline-block bg-[var(--bg)] pr-3">
+              {/* covers the track only inside the circle, so the line meets the tick on both sides */}
+              <span className="relative inline-block rounded-full bg-[var(--bg)] align-top leading-none">
                 <svg
                   width="22"
                   height="22"
@@ -78,7 +79,7 @@ export default function Compliance() {
                   data-anim="draw"
                   className="text-green"
                 >
-                  <circle cx="12" cy="12" r="10" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.5" />
+                  <circle cx="12" cy="12" r="11.2" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.5" />
                   <path d="M7.5 12.5l3 3 6-6.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
