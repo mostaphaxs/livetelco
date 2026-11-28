@@ -435,6 +435,13 @@ html.intro-logo-pending header a[aria-label="LiveTelco home"] {
 .globe-label:hover .globe-label-inner {
   border-color: rgba(255, 255, 255, 0.5);
 }
+/* planned sites: shown only on their region's stop of the tour, in a lighter, dashed style */
+.globe-label.is-planned .globe-label-inner {
+  color: #b9d6ff;
+  background: rgba(8, 16, 30, 0.4);
+  border-style: dashed;
+  border-color: rgba(96, 165, 250, 0.55);
+}
 
 /* ---------- header (matches livetelco.com) ---------- */
 .nav-link {

@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { animate, stagger } from "animejs";
 import { latLonToVec3 } from "@/lib/landDots";
-import { KIND_META, SITES, type Site } from "@/lib/locations";
+import { HQ, KIND_META, SITES, type Site } from "@/lib/locations";
 import { prefersReducedMotion } from "@/lib/motion";
 import { createSatelliteKit } from "./satellite";
 
@@ -160,15 +160,15 @@ const atmoFrag = /* glsl */ `
 `;
 
 const markerVert = /* glsl */ `
-  attribute vec3 aColor; attribute float aPhase, aSize, aAppear;
+  attribute vec3 aColor; attribute float aPhase, aSize, aAppear, aEmph;
   uniform float uPR;
   varying vec3 vColor; varying float vPhase, vFacing;
   void main() {
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vec3 n = normalize(normalMatrix * position);
-    vFacing = smoothstep(0.05, 0.3, dot(n, normalize(-mv.xyz))) * aAppear;
+    vFacing = smoothstep(0.05, 0.3, dot(n, normalize(-mv.xyz))) * aAppear * aEmph;
     vColor = aColor; vPhase = aPhase;
-    gl_PointSize = aSize * uPR / -mv.z;
+    gl_PointSize = aSize * uPR / -mv.z * (0.7 + 0.3 * aEmph);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -231,6 +231,23 @@ const rippleFrag = /* glsl */ `
   }
 `;
 
+// Links from every live site to the HQ: a faint arc with light pulses travelling along it.
+const arcVert = /* glsl */ `
+  attribute float aT, aPhase;
+  varying float vT, vPhase;
+  void main() { vT = aT; vPhase = aPhase; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+`;
+const arcFrag = /* glsl */ `
+  uniform float uTime, uFade; uniform vec3 uColor;
+  varying float vT, vPhase;
+  void main() {
+    float p = fract(uTime * 0.3 + vPhase);
+    float pulse = smoothstep(0.07, 0.0, abs(vT - p));
+    float ends = smoothstep(0.0, 0.05, vT) * smoothstep(1.0, 0.95, vT);
+    gl_FragColor = vec4(uColor, (0.2 + pulse * 0.9) * ends * uFade);
+  }
+`;
+
 /* -------------------------------------------------------------- helpers */
 
 const spinForLon = (lon: number) => -Math.PI / 2 - (lon * Math.PI) / 180;
@@ -238,19 +255,36 @@ const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /* -------------------------------------------------------------- component */
 
+/** A part of the network to show: the globe turns to it, zooms, and dims every other site. */
+export interface GlobeRegion {
+  id: string;
+  lat: number;
+  lon: number;
+  /** camera distance relative to the full view (below 1 = closer) */
+  zoom: number;
+  /** countries in this region; null = the whole network */
+  countries: string[] | null;
+  /** draw the links from every live site to the HQ */
+  arcs?: boolean;
+}
+
 export interface GlobeProps {
   onReady?: () => void;
   onFocusSite?: (site: Site) => void;
   /** fly to this city (e.g. when it is hovered in a list); the guided tour pauses */
   focusCity?: string | null;
+  /** show one region of the network; while set, the automatic tour is off */
+  region?: GlobeRegion | null;
 }
 
-export default function GlobeCanvas({ onReady, onFocusSite, focusCity }: GlobeProps) {
+export default function GlobeCanvas({ onReady, onFocusSite, focusCity, region }: GlobeProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const labelsRef = useRef<HTMLDivElement>(null);
   const cbs = useRef({ onReady, onFocusSite });
   cbs.current = { onReady, onFocusSite };
-  const api = useRef<{ focus(city: string): void } | null>(null);
+  const api = useRef<{ focus(city: string): void; setRegion(r: GlobeRegion | null): void } | null>(null);
+  const regionRef = useRef(region ?? null);
+  regionRef.current = region ?? null;
 
   useEffect(() => {
     if (focusCity) api.current?.focus(focusCity);
@@ -416,6 +450,8 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity }: GlobePr
     /* site markers ------------------------------------------------------ */
     const siteLocal = SITES.map((s) => new THREE.Vector3(...latLonToVec3(s.lat, s.lon, R * 1.008)));
     const appear = new Float32Array(SITES.length); // driven by anime.js, per site
+    const emph = new Float32Array(SITES.length).fill(1); // 1 = in the region on show, lower = dimmed
+    const emphTarget = new Float32Array(SITES.length).fill(1);
     const markerGeo = track(new THREE.BufferGeometry());
     {
       const pos = new Float32Array(SITES.length * 3);
@@ -435,6 +471,7 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity }: GlobePr
       markerGeo.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
       markerGeo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
       markerGeo.setAttribute("aAppear", new THREE.BufferAttribute(appear, 1));
+      markerGeo.setAttribute("aEmph", new THREE.BufferAttribute(emph, 1));
       const m = track(
         new THREE.ShaderMaterial({
           vertexShader: markerVert,
@@ -471,6 +508,50 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity }: GlobePr
       return { mesh, mat: m, target: -1, fade: 0 };
     });
     const linkable = SITES.map((s, i) => (s.kind === "future" ? -1 : i)).filter((i) => i >= 0);
+
+    /* links from every live site to the HQ (shown on the "whole network" view) ---- */
+    const arcMat = track(
+      new THREE.ShaderMaterial({
+        vertexShader: arcVert,
+        fragmentShader: arcFrag,
+        uniforms: { uTime: U.uTime, uFade: { value: 0 }, uColor: { value: ACCENT } },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    const hqDir = new THREE.Vector3(...latLonToVec3(HQ.lat, HQ.lon, 1)).normalize();
+    linkable.forEach((i, n) => {
+      const a = siteLocal[i].clone().normalize();
+      const ang = a.angleTo(hqDir);
+      if (ang < 0.02) return; // too close to the HQ to draw a link
+      const N = 64;
+      const pos = new Float32Array((N + 1) * 3);
+      const tt = new Float32Array(N + 1);
+      const ph = new Float32Array(N + 1).fill((n * 0.137) % 1);
+      const v = new THREE.Vector3();
+      for (let k = 0; k <= N; k++) {
+        const t = k / N;
+        // great-circle path, lifted above the surface in the middle
+        v.copy(a).multiplyScalar(Math.sin((1 - t) * ang) / Math.sin(ang)).addScaledVector(hqDir, Math.sin(t * ang) / Math.sin(ang));
+        v.setLength(R * (1.006 + 0.32 * ang * Math.sin(Math.PI * t)));
+        v.toArray(pos, k * 3);
+        tt[k] = t;
+      }
+      const g = track(new THREE.BufferGeometry());
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      g.setAttribute("aT", new THREE.BufferAttribute(tt, 1));
+      g.setAttribute("aPhase", new THREE.BufferAttribute(ph, 1));
+      const line = new THREE.Line(g, arcMat);
+      line.renderOrder = 2;
+      spin.add(line);
+    });
+    const hqMat = track(new THREE.PointsMaterial({ color: 0xffffff, size: 7 * PR, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false }));
+    const hqGeo = track(new THREE.BufferGeometry());
+    hqGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(latLonToVec3(HQ.lat, HQ.lon, R * 1.01)), 3));
+    const hqPt = new THREE.Points(hqGeo, hqMat);
+    hqPt.renderOrder = 3;
+    spin.add(hqPt);
     const Y_AXIS = new THREE.Vector3(0, 1, 0);
     const bDir = new THREE.Vector3();
     const bTmp = new THREE.Vector3();
@@ -546,16 +627,39 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity }: GlobePr
     let started = false;
     const anims: { revert(): unknown }[] = [];
 
-    const focusOn = (idx: number) => {
+    // region on show (null = the original guided tour between teleports)
+    let region: GlobeRegion | null = null;
+    let regionSet: Set<number> | null = null; // sites in the region; null = every site
+    const zoom = { cur: 1, target: 1 };
+    const arcShow = { cur: 0, target: 0 };
+
+    // marks a site as the one in focus (label, signal rings) without moving the camera
+    const markFocus = (idx: number) => {
       focusIdx = idx;
-      const s = SITES[idx];
-      targetSpin = spinY + wrapAngle(spinForLon(s.lon) - spinY);
-      targetTilt = THREE.MathUtils.clamp((s.lat * Math.PI) / 180, -0.45, 0.65);
       labelEls.forEach((el, k) => el.classList.toggle("is-focus", labelIdx[k] === idx));
+      if (idx < 0) return;
       ripple.position.copy(siteLocal[idx]).setLength(R * 1.0095);
       ripple.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), siteLocal[idx].clone().normalize());
       rippleMat.uniforms.uFade.value = 0;
+    };
+    const focusOn = (idx: number) => {
+      const s = SITES[idx];
+      targetSpin = spinY + wrapAngle(spinForLon(s.lon) - spinY);
+      targetTilt = THREE.MathUtils.clamp((s.lat * Math.PI) / 180, -0.45, 0.65);
+      markFocus(idx);
       cbs.current.onFocusSite?.(s);
+    };
+    const setRegion = (r: GlobeRegion | null) => {
+      region = r;
+      const set = r?.countries ? new Set(SITES.flatMap((s, i) => (r.countries!.includes(s.country) ? [i] : []))) : null;
+      regionSet = set;
+      SITES.forEach((s, i) => (emphTarget[i] = !set || set.has(i) ? 1 : 0.22));
+      zoom.target = r ? r.zoom : 1;
+      arcShow.target = r?.arcs ? 1 : 0;
+      pausedUntil = 0;
+      // the signal rings sit on the region's first live site (none on the whole-network view)
+      const inRegion = set ? [...set] : [];
+      markFocus(inRegion.find((i) => SITES[i].kind !== "future") ?? inRegion[0] ?? -1);
     };
     api.current = {
       focus: (city) => {
@@ -564,7 +668,9 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity }: GlobePr
         if (i !== focusIdx) focusOn(i);
         pausedUntil = performance.now() + 8000;
       },
+      setRegion,
     };
+    setRegion(regionRef.current);
 
     const start = () => {
       if (started) return;
@@ -576,7 +682,7 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity }: GlobePr
         U.uReveal.value = 1;
         atmoMat.uniforms.uStrength.value = 1.3;
         labelInner.forEach((el) => (el.style.opacity = "1"));
-        focusOn(SITES.findIndex((s) => s.city === TOUR[0]));
+        if (!region) focusOn(SITES.findIndex((s) => s.city === TOUR[0]));
         lastTour = performance.now();
         return;
       }
@@ -606,7 +712,7 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity }: GlobePr
         })
       );
       setTimeout(() => {
-        if (disposed) return;
+        if (disposed || region) return;
         focusOn(SITES.findIndex((s) => s.city === TOUR[0]));
         lastTour = performance.now();
       }, 3400);
@@ -717,11 +823,31 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity }: GlobePr
 
       // guided tour between teleports
       // the guided tour also runs with reduced motion (slow and gentle); only the fly-in and parallax are skipped
-      if (started && !dragging && now > pausedUntil && now - lastTour > TOUR_MS) {
+      if (!region && started && !dragging && now > pausedUntil && now - lastTour > TOUR_MS) {
         tourStep = (tourStep + 1) % TOUR.length;
         focusOn(SITES.findIndex((s) => s.city === TOUR[tourStep]));
         lastTour = now;
       }
+
+      // a region on show: ease back to its centre once the visitor stops dragging
+      if (region && started && !dragging && now > pausedUntil) {
+        targetSpin = spinY + wrapAngle(spinForLon(region.lon) - spinY);
+        targetTilt = THREE.MathUtils.clamp((region.lat * Math.PI) / 180, -0.45, 0.9);
+      }
+      const k = Math.min(1, dt * 2.2);
+      zoom.cur += (zoom.target - zoom.cur) * k;
+      arcShow.cur += (arcShow.target - arcShow.cur) * k;
+      arcMat.uniforms.uFade.value = arcShow.cur;
+      hqMat.opacity = arcShow.cur;
+      let emphChanged = false;
+      for (let i = 0; i < emph.length; i++) {
+        const d = emphTarget[i] - emph[i];
+        if (Math.abs(d) > 0.002) {
+          emph[i] += d * k;
+          emphChanged = true;
+        }
+      }
+      if (emphChanged) markerGeo.attributes.aEmph.needsUpdate = true;
 
       if (!dragging) {
         vel *= 0.93;
@@ -739,7 +865,7 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity }: GlobePr
       updateSats(elapsed);
       par.x += (par.tx - par.x) * 0.035;
       par.y += (par.ty - par.y) * 0.035;
-      camera.position.set(par.x * 0.28, -par.y * 0.2, intro.camZ);
+      camera.position.set(par.x * 0.28, -par.y * 0.2, intro.camZ * zoom.cur);
       camera.lookAt(0, 0, 0);
 
       scene.updateMatrixWorld();
@@ -749,12 +875,12 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity }: GlobePr
       sats.forEach((s, k) => {
         const b = beams[k];
         const sat = s.root.position;
-        const keep = b.target >= 0 && elevation(siteWorld[b.target], sat) > 0.08 && sat.distanceTo(siteWorld[b.target]) < 1.0;
+        const keep = b.target >= 0 && (!regionSet || regionSet.has(b.target)) && elevation(siteWorld[b.target], sat) > 0.08 && sat.distanceTo(siteWorld[b.target]) < 1.0;
         let best = keep ? b.target : -1;
         if (!keep) {
           let bestE = 0.18;
           for (const i of linkable) {
-            if (appear[i] < 1 || sat.distanceTo(siteWorld[i]) > 0.85) continue;
+            if (appear[i] < 1 || (regionSet && !regionSet.has(i)) || sat.distanceTo(siteWorld[i]) > 0.85) continue;
             const e = elevation(siteWorld[i], sat);
             if (e > bestE) {
               bestE = e;
@@ -792,7 +918,8 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity }: GlobePr
         tmp.copy(siteWorld[i]).project(camera);
         const x = (tmp.x * 0.5 + 0.5) * W;
         const y = (-tmp.y * 0.5 + 0.5) * H;
-        let show = facing > 0.35;
+        const allowed = regionSet ? regionSet.has(i) : SITES[i].kind !== "future";
+        let show = allowed && facing > 0.35;
         const [lw, lh] = labelSizes[k];
         const rect = [x - lw / 2, y - lh - 9, x + lw / 2, y - 5];
         if (show) {
@@ -848,26 +975,28 @@ export default function GlobeCanvas({ onReady, onFocusSite, focusCity }: GlobePr
     };
   }, []);
 
+  useEffect(() => {
+    api.current?.setRegion(region ?? null);
+  }, [region]);
+
   return (
     <div ref={hostRef} className="absolute inset-0">
       <div ref={labelsRef} className="pointer-events-none absolute inset-0 overflow-hidden">
-        {SITES.map((s, i) =>
-          s.kind === "future" ? null : (
-            <button
-              key={s.city}
-              type="button"
-              data-site-label
-              data-idx={i}
-              className="globe-label"
-              style={{ ["--c" as string]: KIND_META[s.kind].color, opacity: 0 }}
-              aria-label={`${s.city}, ${s.country}`}
-            >
-              <span className="globe-label-inner" style={{ opacity: 0 }}>
-                {s.city}
-              </span>
-            </button>
-          )
-        )}
+        {SITES.map((s, i) => (
+          <button
+            key={s.city}
+            type="button"
+            data-site-label
+            data-idx={i}
+            className={`globe-label${s.kind === "future" ? " is-planned" : ""}`}
+            style={{ ["--c" as string]: KIND_META[s.kind].color, opacity: 0 }}
+            aria-label={`${s.city}, ${s.country}${s.kind === "future" ? " (planned)" : ""}`}
+          >
+            <span className="globe-label-inner" style={{ opacity: 0 }}>
+              {s.city}
+            </span>
+          </button>
+        ))}
       </div>
     </div>
   );
