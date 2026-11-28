@@ -110,7 +110,7 @@ export default function HowItWorks() {
           </p>
         </div>
 
-        <div data-anim="wipe" className="frame relative mt-12 aspect-[16/9] w-full overflow-hidden bg-[#0b1220]">
+        <div data-anim="wipe" className="frame relative mx-auto mt-12 aspect-[16/9] w-full max-w-[min(1180px,calc((100svh-180px)*16/9))] overflow-hidden bg-[#0b1220]">
           <video
             ref={video}
             src="/media/how/how-it-works.mp4"
@@ -140,7 +140,7 @@ export default function HowItWorks() {
           </button>
         </div>
 
-        <ol className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-5">
+        <ol className="mx-auto mt-10 grid max-w-[min(1180px,calc((100svh-180px)*16/9))] gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-5">
           {STEPS.map((s, i) => (
             <li key={s.t} className="relative border-t border-line pt-4">
               <span
